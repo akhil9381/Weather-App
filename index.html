@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <script>
+        async function getWeather() {
+            event.preventDefault()
+            var cname=document.getElementById('cname').value
+            const wdata=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${cname}&appid=e0812f53ad87268367e91937edff5761&units=metric`)
+            const data=await wdata.json()
+            var res=document.getElementById('result')
+            res.classList.remove('d-none')
+            res.innerHTML=`<p class='display-5'>Temperature: ${data.main.temp}&degC</p><img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png"><p>${data.weather[0].main}</p><p>${data.weather[0].description}</p>`
+            let fdata=await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${cname}&appid=e0812f53ad87268367e91937edff5761&units=metric`)
+            const d=await fdata.json()
+            var forecast=document.getElementById('forecast')
+            forecast.innerHTML=''
+            document.getElementById('fhead').classList.remove('d-none')
+            fdata=d.list.filter(item=>item.dt_txt.includes("12:00:00"))
+            fdata.forEach(x=>{
+                forecast.innerHTML += `
+            <div class="card">
+                <h4>${new Date(x.dt_txt).toLocaleDateString()}</h4>
+                <img src="https://openweathermap.org/img/wn/${x.weather[0].icon}@2x.png"
+                     alt="${x.weather[0].description}">
+                <p>${x.main.temp}°C</p>
+                <p>${x.weather[0].description}</p>
+            </div>
+        `;
+            })
+        }
+    </script>
+</head>
+<body class="d-flex flex-column m-0 justify-content-center align-items-center" style="min-height: 100vh; width: 100%;">
+    <div class="border border-1 p-5 border-style-solid border-black rounded-5" style="background-color: rgb(218, 235, 246);">
+        <h1 class="text-center pb-5
+         fw-bold display-1 text-primary">Weather App</h1>
+        <form onsubmit="getWeather()" class="d-flex flex-column">
+            <input type="text" name="" class="form-control mb-4 fs-5
+            " id="cname" placeholder="City Name">
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+        <div id="result" class="text-center m-4 p-2 d-none">
+        </div>
+        <div id="fhead" class="d-none p-2 text-center">
+            <h1>Forecast for next 5 days</h1>
+        </div>
+        <div id="forecast" class="d-flex flex-wrap justify-content-center gap-3 text-center">
+
+        </div>
+    </div>
+</body>
+</html>
